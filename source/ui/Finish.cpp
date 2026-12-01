@@ -1,6 +1,7 @@
 #include "Finish.h"
 
 #include "ParagonLookAndFeel.h"
+#include "Settings.h"
 
 namespace Finish
 {
@@ -8,15 +9,7 @@ namespace Finish
     {
         constexpr auto settingKey = "chassisFinish";
 
-        juce::PropertiesFile::Options settingsOptions()
-        {
-            juce::PropertiesFile::Options options;
-            options.applicationName = "Paragon PR7-B";   // its own file, so PR7-B and PR7-G each remember their own finish
-            options.folderName = "Paragon";
-            options.filenameSuffix = "settings";
-            options.osxLibrarySubFolder = "Application Support";
-            return options;
-        }
+        juce::PropertiesFile::Options settingsOptions() { return ParagonSettings::options(); }   // (shared with CHECK FOR UPDATES)
 
         struct State
         {

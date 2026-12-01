@@ -15,6 +15,7 @@ add_executable(ParagonX1Tests
     UiTests.cpp
     TunerTests.cpp
     PerformanceTests.cpp
+    UpdateTests.cpp
     EditorSnapshot.cpp)
 
 # Link the plugin's shared code (processor, editor, JUCE modules, NAM) so the

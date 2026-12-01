@@ -4,6 +4,7 @@
 
 #include "PluginProcessor.h"
 #include "ui/Icons.h"
+#include "ui/UpdatePanel.h"
 
 // The panels along the bottom of the PROCESSOR page, as in the mockup:
 //
@@ -22,8 +23,8 @@ namespace DockStyle
 
 //==============================================================================
 // SETTINGS: tuner reference pitch and mute, the expression pedal's MIDI
-// controller, the unit's finish, where rigs are kept, and what the plugin
-// is built from.
+// controller, the unit's finish, where rigs are kept, CHECK FOR UPDATES, and
+// what the plugin is built from.
 class SettingsPage final : public juce::Component,
                            private juce::ChangeListener
 {
@@ -35,6 +36,8 @@ public:
     void resized() override;
     void visibilityChanged() override;
 
+    PluginUpdater& getUpdater() noexcept { return updater; }
+
 private:
     ParagonX1AudioProcessor& processor;
     juce::Slider reference { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
@@ -43,7 +46,8 @@ private:
     juce::ComboBox ccBox;
     juce::TextButton openFolder { "OPEN RIGS FOLDER" };
     juce::TextButton obsidian { "OBSIDIAN" }, aurora { "AURORA" };
-    juce::Rectangle<int> tunerArea, expressionArea, finishArea, rigsArea, aboutArea;
+    PluginUpdater updater;
+    juce::Rectangle<int> tunerArea, expressionArea, finishArea, rigsArea, updatesArea, aboutArea;
 
     void changeListenerCallback (juce::ChangeBroadcaster*) override { showFinish(); }
     void showFinish();
