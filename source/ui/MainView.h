@@ -90,6 +90,7 @@ public:
     void setRackShown (bool shown);
 
     void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;   // the SETTINGS tab's mark when an update is ready
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
 

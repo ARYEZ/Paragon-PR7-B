@@ -5,6 +5,7 @@
 #include "PluginProcessor.h"
 #include "ui/EffectPanel.h"
 #include "ui/Finish.h"
+#include "ui/UpdatePanel.h"
 
 namespace
 {
@@ -143,6 +144,36 @@ TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
     if (juce::SystemStats::getEnvironmentVariable ("PARAGON_SNAPSHOT_PAGE", {}) == "settings")
         if (auto* tab = dynamic_cast<juce::Button*> (findById (*editor, "settingsTab")))
             tab->onClick();
+    // PARAGON_SNAPSHOT_UPDATE=lit|ready|waiting|installed: CHECK FOR UPDATES with an answer handed in (a
+    // made-up newer release): the key and the SETTINGS tab lit, the page with the notes, the update waiting
+    // for the DAW to close, or UPDATED TO after it. (A settings file of its own, never the real one.)
+    const juce::TemporaryFile updateSettings (".settings");
+    if (const auto update = juce::SystemStats::getEnvironmentVariable ("PARAGON_SNAPSHOT_UPDATE", {}); update.isNotEmpty())
+        if (auto* page = findType<SettingsPage> (*editor))
+        {
+            auto& updater = page->getUpdater();
+            updater.setSettingsForTests (std::make_unique<juce::PropertiesFile> (updateSettings.getFile(), juce::PropertiesFile::Options()));
+            updater.revealFolder = [] (const juce::File&) {};
+            juce::String error;
+            const auto releases = paragon::updates::parseReleases (R"([
+              { "tag_name": "v0.26.0", "draft": false, "prerelease": false, "html_url": "x",
+                "body": "- **Graphic EQ for bass.** The bands start at 31 Hz.\n- **Clean blend** on OD / DIST, so the lows stay solid.\n\n## Installing\nDownload the zip.",
+                "assets": [ { "name": "ParagonPR7-B-v0.26.0-Windows-VST3.zip", "size": 8123456, "browser_download_url": "w" } ] },
+              { "tag_name": "v0.25.1", "draft": false, "prerelease": false, "html_url": "y",
+                "body": "- **Faster loading** of NAM models.\n\n## Installing\nDownload the zip.", "assets": [] } ])", error);
+            auto source = PluginUpdates::source();
+            source.currentVersion = "0.25.0";
+            const auto answer = paragon::updates::answerFrom (source, releases, paragon::updates::Platform::windows);
+            updater.showAnswer (answer, update == "lit");
+            auto& panel = updater.getPanel();
+            if (update == "waiting")
+                panel.show (UpdatePanel::State::waiting, "THE UPDATE INSTALLS WHEN YOU CLOSE CUBASE",
+                            "0.26.0 is unpacked in C:\\Users\\you\\Documents\\Paragon\\Paragon PR7-B\\Updates\\0.26.0. Nothing changes until then; the next time you "
+                            "open Paragon PR7-B it says UPDATED TO 0.26.0. A small black window waits for CUBASE to close: leave it open.");
+            else if (update == "installed")
+                panel.show (UpdatePanel::State::installed, "UPDATED TO 0.26.0", "Paragon PR7-B 0.26.0 is installed. What's new:",
+                            answer.notesText (source.notesEndAt));
+        }
     // PARAGON_SNAPSHOT_BLOCK=n opens block n's knobs (0 = pitch, 1 = comp ... 7 = glitch ... 11 = lo-fi) in place of the graphic EQ.
     if (const auto block = juce::SystemStats::getEnvironmentVariable ("PARAGON_SNAPSHOT_BLOCK", {}); block.isNotEmpty())
         if (auto* chain = findType<SignalChain> (*editor))

@@ -76,8 +76,10 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     Finish::changes().addChangeListener (this);
     showFinish();
 
-    for (auto* component : std::initializer_list<juce::Component*> { &reference, &muteWhileTuning, &ccBox, &openFolder, &obsidian, &aurora })
+    for (auto* component : std::initializer_list<juce::Component*> { &reference, &muteWhileTuning, &ccBox, &openFolder, &obsidian, &aurora,
+                                                                      &updater.getCheckKey(), &updater.getAutoToggle() })
         addAndMakeVisible (component);
+    addChildComponent (updater.getPanel());   // over the whole page while an update is checked, shown or installed
 }
 
 SettingsPage::~SettingsPage()
@@ -123,6 +125,8 @@ void SettingsPage::paint (juce::Graphics& g)
              "Saved on this computer, so every Paragon PR7-B you open uses it.");
     section (rigsArea, "RIGS", "Your rigs are files in this folder, so you can back them up or share them:\n"
                                + processor.getRigLibrary().getFolder().getFullPathName());
+    section (updatesArea, "UPDATES",
+             "Asks GitHub for a newer Paragon PR7-B and shows what's new. UPDATE downloads it and installs it when you close your DAW.");
     section (aboutArea, "ABOUT",
              juce::String ("Paragon PR7-B v") + JucePlugin_VersionString
                  + ". Free and open source under the GNU AGPLv3.\n"
@@ -138,8 +142,9 @@ void SettingsPage::resized()
     tunerArea = top.removeFromLeft (third);
     expressionArea = top.withTrimmedLeft (12).removeFromLeft (third);
     finishArea = top.withTrimmedLeft (24 + third);
-    rigsArea = area.removeFromLeft (area.getWidth() / 2 - 6);
-    aboutArea = area.withTrimmedLeft (12);
+    rigsArea = area.removeFromLeft (third);
+    updatesArea = area.withTrimmedLeft (12).removeFromLeft (third);
+    aboutArea = area.withTrimmedLeft (24 + third);
 
     auto tunerControls = tunerArea.reduced (24, 18).withTrimmedTop (90);
     reference.setBounds (tunerControls.removeFromTop (32).withWidth (juce::jmin (420, tunerControls.getWidth())));
@@ -152,4 +157,10 @@ void SettingsPage::resized()
     const auto buttonWidth = juce::jmin (150, (finishButtons.getWidth() - 12) / 2);
     obsidian.setBounds (finishButtons.removeFromLeft (buttonWidth));
     aurora.setBounds (finishButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
+
+    auto updateControls = updatesArea.reduced (24, 18).withTrimmedTop (100);
+    updater.getCheckKey().setBounds (updateControls.removeFromTop (32).withWidth (juce::jmin (220, updateControls.getWidth())));
+    updateControls.removeFromTop (12);
+    updater.getAutoToggle().setBounds (updateControls.removeFromTop (26));
+    updater.getPanel().setBounds (getLocalBounds());
 }

@@ -2,6 +2,17 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 0.25.0
+
+- **CHECK FOR UPDATES**, on the SETTINGS page (a new UPDATES panel between RIGS and ABOUT), as the studio (PR7-S) has it.
+  - It asks GitHub whether there's a newer Paragon PR7-B. It says **UP TO DATE**, or **"x.y.z IS READY"** with the notes of every version since yours and three choices: **UPDATE**, **DOWNLOAD ONLY** or **LATER**.
+  - **A quiet check** when a window opens, at most once a day: if there's a newer version it only lights the key (it reads UPDATE READY) and puts a small orange dot on the SETTINGS tab. Nothing pops up. Turn it off with the tick box under the key.
+  - **DOWNLOAD ONLY** saves the zip in Documents/Paragon/Paragon PR7-B/Updates, with a progress bar and CANCEL. A cancelled or broken download is deleted.
+  - **UPDATE** downloads and unpacks it, then **installs it when you close your DAW**. While the DAW has the plug-in loaded, Windows won't let anything replace the file. So a small helper waits for the DAW to close, then copies the new Paragon PR7-B.vst3 over the old one. It doesn't reopen anything. On Windows a small black window does the waiting: leave it open. The next time you open Paragon PR7-B it says **UPDATED TO x.y.z**, once.
+  - **If your VST3 folder needs administrator rights** (C:\Program Files\Common Files\VST3 usually does), it says so and opens the folder with the new version, so you can copy it across yourself with the DAW closed.
+  - If the copy didn't happen (another program had the plug-in open, say), the next start says so and points to update log.txt in the Updates folder.
+  - It only asks GitHub for the list of releases. No account, no details about you or your computer.
+
 ## 0.24.3
 
 - **AURORA is 10% less bright than the original, instead of 25%.** At 25% the pearl looked grey rather than white. Now it's drawn at 90% of its original brightness: still clearly a white pearl unit, without the full-white glare. Pure white becomes 230 out of 255.

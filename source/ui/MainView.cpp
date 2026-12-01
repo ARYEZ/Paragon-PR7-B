@@ -459,6 +459,18 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
     applyFinish();
     applyRackView();
 
+    // CHECK FOR UPDATES: a mark on the SETTINGS tab when a newer version is ready. In a DAW (not
+    // in the tests, where the processor isn't loaded as a plug-in): after an update, the first
+    // window opens on SETTINGS saying UPDATED TO (once); and the quiet daily check.
+    auto& updater = settingsPage.getUpdater();
+    updater.onLitChanged = [this] { repaint (settingsTab.getBounds().expanded (8)); };
+    if (audioProcessor.wrapperType != juce::AudioProcessor::wrapperType_Undefined)
+    {
+        if (updater.showJustInstalled())
+            showPage (Page::settings);
+        updater.checkIfDue();
+    }
+
     // The modified marker, tempo and undo state can change from the audio
     // thread or the host, so poll them. 30 Hz for the TAP light's flash.
     startTimerHz (30);
@@ -798,6 +810,19 @@ void MainView::paint (juce::Graphics& g)
 
     g.setColour (ParagonColours::panelEdge);
     g.drawHorizontalLine (juce::roundToInt (64.0f * mockScale), 0.0f, (float) getWidth());
+}
+
+void MainView::paintOverChildren (juce::Graphics& g)
+{
+    if (! settingsPage.getUpdater().isLit())
+        return;
+    // A small neon dot at the tab's top right, like a light on the unit.
+    const auto tab = settingsTab.getBounds().toFloat();
+    const auto dot = juce::Rectangle<float> (9.0f, 9.0f).withCentre ({ tab.getRight() - 12.0f, tab.getY() + 10.0f });
+    g.setColour (ParagonColours::accent.withAlpha (0.35f));
+    g.fillEllipse (dot.expanded (3.0f));
+    g.setColour (ParagonColours::accent);
+    g.fillEllipse (dot);
 }
 
 void MainView::resized()
